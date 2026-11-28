@@ -13,18 +13,10 @@ router.get("/customer", authorize("customer"), (req, res) => {
   });
 });
 
-// Khu vực nhân viên kinh doanh
+// Khu vực nhân viên
 router.get("/employee", authorize("employee"), (req, res) => {
   res.json({
-    message: "Bạn đang truy cập khu vực nhân viên kinh doanh.",
-    user: req.user,
-  });
-});
-
-// Khu vực kỹ thuật viên
-router.get("/technician", authorize("technician"), (req, res) => {
-  res.json({
-    message: "Bạn đang truy cập khu vực kỹ thuật viên.",
+    message: "Bạn đang truy cập khu vực nhân viên.",
     user: req.user,
   });
 });

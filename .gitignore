@@ -20,3 +20,7 @@ Thumbs.db
 
 # Editor
 .vscode/
+
+# Browser-saved copies of the favicon download page.
+/client/public/favicon.svg
+/client/public/favicon_files/

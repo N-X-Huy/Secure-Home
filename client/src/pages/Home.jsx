@@ -1,53 +1,169 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  getCategories,
+  getNewProducts,
+} from "../services/productService";
+import ProductCard from "../components/ProductCard";
+import StoreImage from "../components/StoreImage";
+import { CategoryIcon, CheckIcon, ShieldIcon } from "../components/Icons";
+
+function HomeCollection({ title, href, result }) {
+  return (
+    <section className="home-section">
+      <div className="sh-container">
+        <div className="home-section__head">
+          <h2>{title}</h2>
+          <Link to={href}>Xem tất cả →</Link>
+        </div>
+        {!result ? (
+          <p className="home-state" role="status">
+            Đang tải sản phẩm…
+          </p>
+        ) : result.error ? (
+          <p className="home-state" role="alert">
+            Không thể tải sản phẩm lúc này.
+          </p>
+        ) : result.products.length ? (
+          <div className="catalog-grid">
+            {result.products.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <p className="home-state">Chưa có sản phẩm trong mục này.</p>
+        )}
+      </div>
+    </section>
+  );
+}
 
 function Home() {
+  const [latest, setLatest] = useState(null);
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    getNewProducts(4)
+      .then(({ products }) => {
+        if (active) setLatest({ products: products || [] });
+      })
+      .catch(() => {
+        if (active) setLatest({ error: true });
+      });
+    getCategories({ isActive: true, limit: 4 })
+      .then(({ categories: list }) => {
+        if (active) setCategories(list || []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
-    <main>
-      <section className="hero">
-        <div className="container">
-          <div className="hero-content">
-            {/* Nội dung giới thiệu */}
-            <div className="hero-text">
-              <span className="hero-label">GIẢI PHÁP AN NINH THÔNG MINH</span>
-
-              <h1>
-                An tâm bảo vệ –<span> Trọn vẹn từng khoảnh khắc</span>
+    <main className="storefront storefront-home">
+      <section className="sh-hero" aria-labelledby="home-title">
+        <div className="sh-container">
+          <div className="sh-hero__grid">
+            <div className="sh-hero__copy">
+              <h1 id="home-title">
+                Bảo Vệ An Toàn
+                <span>Ngôi Nhà Của Bạn</span>
               </h1>
-
               <p>
-                Secure Home cung cấp các thiết bị an ninh hiện đại cùng giải
-                pháp tư vấn, lắp đặt và bảo vệ an toàn cho gia đình, doanh
-                nghiệp.
+                Khám phá bộ sưu tập thiết bị an ninh hiện đại với công nghệ tiên
+                tiến, đảm bảo an toàn tuyệt đối cho gia đình và doanh nghiệp.
               </p>
-
-              <div className="hero-buttons">
-                <Link to="/products" className="btn btn-primary">
-                  Khám phá sản phẩm
+              <div className="sh-hero__cta">
+                <Link to="/products" className="sh-btn sh-btn--cyan">
+                  Khám Phá Sản Phẩm
                 </Link>
-
-                <Link to="/solutions" className="btn btn-outline">
-                  Tư vấn giải pháp
+                <Link to="/contact" className="sh-btn sh-btn--outline">
+                  Tư Vấn Miễn Phí
                 </Link>
               </div>
+              <dl className="sh-hero__stats">
+                <div>
+                  <dt>1000+</dt>
+                  <dd>Khách hàng tin tưởng</dd>
+                </div>
+                <div>
+                  <dt>24/7</dt>
+                  <dd>Hỗ trợ kỹ thuật</dd>
+                </div>
+              </dl>
             </div>
 
-            {/* Khu vực hình ảnh minh họa */}
-            <div className="hero-visual">
-              <div className="hero-visual-card">
-                <span className="hero-icon">⌂</span>
-                <h3>SECURE HOME</h3>
-                <p>Smart Security System</p>
-                <div className="security-status">
-                  <span></span>
-                  Hệ thống đang bảo vệ
+            <div className="sh-hero__media">
+              <StoreImage
+                src="/images/banners/banner.jpg"
+                alt="Camera giám sát lắp trước ngôi nhà"
+                width={1536}
+                height={1024}
+                fetchPriority="high"
+              />
+              <div className="sh-hero__badge">
+                <ShieldIcon size={26} />
+                <div>
+                  <strong>Bảo hành 2 năm</strong>
+                  <span>Chính hãng 100%</span>
                 </div>
               </div>
             </div>
           </div>
+
+          {categories.length > 0 && (
+            <ul className="sh-hero__tiles" aria-label="Danh mục nổi bật">
+              {categories.map((category) => (
+                <li key={category._id}>
+                  <Link to={`/products?category=${category._id}`}>
+                    <span className="sh-hero__tile-icon">
+                      <CategoryIcon category={category} size={26} />
+                    </span>
+                    <span>{category.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      <HomeCollection
+        title="Sản phẩm nổi bật"
+        href="/products?sortBy=createdAt"
+        result={latest}
+      />
+
+      <section className="home-section home-section--last">
+        <div className="sh-container">
+          <ul className="shop-benefits" aria-label="Lợi ích khi mua hàng">
+            <li>
+              <CheckIcon size={20} />
+              <div>
+                <strong>Thông tin rõ ràng</strong>
+                <span>Xem thông số và tình trạng hàng trước khi mua.</span>
+              </div>
+            </li>
+            <li>
+              <CheckIcon size={20} />
+              <div>
+                <strong>Thanh toán khi nhận hàng</strong>
+                <span>Biết tổng tiền và phí giao trước khi xác nhận.</span>
+              </div>
+            </li>
+            <li>
+              <CheckIcon size={20} />
+              <div>
+                <strong>Theo dõi đơn hàng</strong>
+                <span>Xem trạng thái và chi tiết đơn trong tài khoản.</span>
+              </div>
+            </li>
+          </ul>
         </div>
       </section>
     </main>
   );
 }
-
 export default Home;

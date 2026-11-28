@@ -99,7 +99,7 @@ const login = async (req, res) => {
       email: email.trim().toLowerCase(),
     }).select("+password +tokenVersion");
 
-    if (!user) {
+    if (!user || user.isActive === false) {
       return res.status(401).json({
         message: "Email hoặc mật khẩu không chính xác!",
       });

@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/useAuth";
 
 function Login() {
   // Lấy hàm login từ AuthContext
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Quản lý trạng thái hiện hoặc ẩn mật khẩu
   const [showPassword, setShowPassword] = useState(false);
@@ -47,9 +48,23 @@ function Login() {
 
       // Cập nhật trạng thái đăng nhập thông qua AuthContext
       login(result);
-      navigate(result.user.role === "customer" ? "/account" : "/staff", {
-        replace: true,
-      });
+      const requestedPath = location.state?.from;
+      const candidatePath =
+        typeof requestedPath === "string"
+          ? requestedPath
+          : requestedPath?.pathname;
+      const safeReturnPath =
+        typeof candidatePath === "string" &&
+        candidatePath.startsWith("/") &&
+        !candidatePath.startsWith("//")
+          ? candidatePath
+          : null;
+      navigate(
+        result.user.role === "customer"
+          ? safeReturnPath || "/account"
+          : "/staff",
+        { replace: true },
+      );
     } catch (error) {
       setError(error.message);
     } finally {

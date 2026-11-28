@@ -1,9 +1,8 @@
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/useAuth";
 
 const roleNames = {
   customer: "Khách hàng",
-  employee: "Nhân viên kinh doanh",
-  technician: "Kỹ thuật viên",
+  employee: "Nhân viên",
   admin: "Quản trị viên",
 };
 

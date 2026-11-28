@@ -25,9 +25,10 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["customer", "employee", "technician", "admin"],
+      enum: ["customer", "employee", "admin"],
       default: "customer",
     },
+    isActive: { type: Boolean, default: true },
     // Tăng giá trị này để vô hiệu hóa các JWT đã cấp trước đó.
     tokenVersion: {
       type: Number,
