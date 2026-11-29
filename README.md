@@ -1,159 +1,175 @@
 # SECURE HOME
 
-Website thương mại điện tử chuyên kinh doanh thiết bị an ninh và nhà thông minh: camera giám sát, khóa cửa thông minh, chuông cửa có hình, cảm biến, thiết bị báo động và đầu ghi hình.
+Website thương mại điện tử bán thiết bị an ninh và nhà thông minh. Dự án phục vụ mục đích học tập/đồ án, gồm khu vực khách hàng và khu vực quản trị dành cho Employee/Admin.
 
-## Công nghệ
+## 1. Công nghệ
 
-- Frontend: React 19, Vite 8, React Router
-- Backend: Node.js, Express 5
-- Database: MongoDB, Mongoose
-- Authentication: bcryptjs, JWT
-- Tooling: ESLint, nodemon
+| Thành phần | Công nghệ                                  |
+| ---------- | ------------------------------------------ |
+| Frontend   | React 19, Vite 8, React Router             |
+| Backend    | Node.js, Express 5 (CommonJS)              |
+| Database   | MongoDB Atlas hoặc MongoDB local, Mongoose |
+| Xác thực   | bcryptjs, JSON Web Token (JWT)             |
+| Công cụ    | npm, ESLint, nodemon                       |
 
-## Cấu trúc
+## 2. Cấu trúc dự án
 
 ```text
 Secure-Home/
-├── client/
-│   ├── public/images/          # Ảnh placeholder, thay bằng ảnh thật sau
+├── client/                 # React frontend
+│   ├── public/images/      # Banner, ảnh sản phẩm và ảnh dự phòng
 │   └── src/
 │       ├── components/
 │       ├── contexts/
 │       ├── pages/
 │       ├── services/
 │       └── styles/
-├── server/
+├── server/                 # Express REST API
 │   ├── config/
 │   ├── controllers/
 │   ├── middleware/
 │   ├── models/
 │   ├── routes/
+│   ├── services/
+│   ├── tests/
 │   └── utils/
-└── docs/
+├── docs/                   # Tổng quan, roadmap và hướng dẫn dự án
+├── .gitignore
+└── README.md
 ```
 
-## Yêu cầu môi trường
+## 3. Yêu cầu môi trường
 
-- Node.js tương thích với các phiên bản dependency trong `package-lock.json` (khuyến nghị Node.js 20.19+).
-- MongoDB Community Server đang chạy.
-- npm.
+- Windows 10/11 hoặc hệ điều hành có thể chạy Node.js.
+- Node.js 20.19+ hoặc 22.12+.
+- npm (được cài cùng Node.js).
+- Tài khoản MongoDB Atlas có quyền truy cập Project và Cluster của nhóm; hoặc MongoDB local nếu chỉ chạy môi trường riêng.
 
-## Cài đặt trên Windows
+## 4. Cài đặt dự án
 
-### 1. Backend
+Clone repository:
 
 ```powershell
-cd D:\Secure-Home\server
+git clone https://github.com/N-X-Huy/Secure-Home.git
+cd Secure-Home
+```
+
+### 4.1. Cấu hình Backend
+
+Mở terminal thứ nhất:
+
+```powershell
+cd server
 Copy-Item .env.example .env
 ```
 
-Mở `server/.env` và cấu hình:
+Mở `server/.env` và điền thông tin kết nối MongoDB cùng JWT secret:
 
 ```env
 PORT=5000
 CLIENT_URL=http://localhost:5173
-MONGODB_URI=mongodb://127.0.0.1:27017/secure_home
-JWT_SECRET=your_long_random_secret_at_least_32_characters
+MONGODB_URI=mongodb+srv://YOUR_DB_USERNAME:YOUR_DB_PASSWORD@YOUR_CLUSTER_HOST/secure_home?retryWrites=true&w=majority&authSource=admin
+JWT_SECRET=replace_with_a_long_random_secret
 ```
 
-Tự tạo JWT secret ngẫu nhiên. Không gửi `.env` cho AI, không commit `.env` lên GitHub.
+**Lưu ý:**
+
+- Thay `YOUR_DB_USERNAME`, `YOUR_DB_PASSWORD` và `YOUR_CLUSTER_HOST` bằng thông tin Database User và connection string thực tế của Atlas.
+- Database dùng chung của nhóm có tên `secure_home`. Nếu nhóm đang cấu hình tên database khác, phải thống nhất và dùng đúng tên đó trong URI.
+- Nếu mật khẩu chứa ký tự đặc biệt như `@`, `#`, `/`, `:` hoặc `%`, cần URL-encode phần mật khẩu trước khi đưa vào URI.
+- Tạo `JWT_SECRET` đủ dài và khó đoán. Mỗi máy có thể tự tạo secret riêng; không cần dùng chung secret nếu mỗi thành viên chạy backend riêng trên máy của mình.
+- Không đưa file `.env` hoặc connection string chứa mật khẩu lên GitHub.
+
+Cài dependencies và chạy backend:
 
 ```powershell
-npm install
+npm ci
 npm run dev
 ```
 
-Backend: `http://localhost:5000`.
+Backend mặc định chạy tại `http://localhost:5000`. Truy cập `http://localhost:5000/` để kiểm tra thông báo API.
 
-### 2. Frontend
+### 4.2. Cấu hình MongoDB Atlas cho nhóm
 
-Mở cửa sổ PowerShell khác:
+Các bước này do người quản lý Atlas của nhóm thực hiện:
+
+1. Tạo một Project và Cluster dùng chung cho Secure Home.
+2. Mời các thành viên vào Project Atlas. Quyền Project chỉ cho phép quản lý tài nguyên Atlas; nó không thay thế Database User dùng bởi ứng dụng.
+3. Tạo Database User cho ứng dụng, đặt quyền `readWrite` trên database `secure_home`.
+4. Thêm địa chỉ IP công khai của từng thành viên vào **Security → Network Access → IP Access List**.
+5. Vào **Connect → Drivers** để lấy connection string và điền vào `MONGODB_URI` trong `.env` của từng máy.
+
+Nhóm có thể dùng một Database User chung để đơn giản hóa cấu hình đồ án. Khi đó, các máy dùng cùng `MONGODB_URI` nhưng vẫn giữ file `.env` riêng trên từng máy. Không gửi mật khẩu qua repository hoặc commit vào Git.
+
+Nếu dùng chung một Database User, cần hiểu rằng tất cả thành viên đang chia sẻ cùng thông tin đăng nhập database. Chỉ chia sẻ trong nhóm và đổi mật khẩu nếu thông tin bị lộ.
+
+MongoDB Atlas tạo database/collection khi ứng dụng ghi dữ liệu lần đầu; không cần tự tạo database rỗng trước.
+
+### 4.3. Cấu hình Frontend
+
+Mở terminal thứ hai tại thư mục gốc dự án:
 
 ```powershell
-cd D:\Secure-Home\client
-npm install
+cd client
+npm ci
 npm run dev
 ```
 
-Mở URL Vite hiển thị trong terminal, mặc định `http://localhost:5173`.
+Mở URL Vite hiển thị trong terminal, mặc định là `http://localhost:5173`.
 
-### 3. Kiểm tra chất lượng code
+Frontend gọi Backend tại `http://localhost:5000/api` theo cấu hình mặc định trong service. Nếu thay đổi địa chỉ backend, kiểm tra cấu hình `VITE_API_URL` và CORS `CLIENT_URL` tương ứng.
+
+## 5. Các lệnh kiểm tra
+
+Frontend, chạy trong `client/`:
 
 ```powershell
-cd D:\Secure-Home\client
 npm run lint
 npm run build
 ```
 
-Backend có thể kiểm tra cú pháp từng file JavaScript bằng `node --check <file>`.
+Backend, chạy trong `server/`:
 
-## API hiện có
-
-| Method          | Endpoint                                          | Quyền                     |
-| --------------- | ------------------------------------------------- | ------------------------- |
-| POST            | `/api/auth/register`                              | Công khai                 |
-| POST            | `/api/auth/login`                                 | Công khai                 |
-| POST            | `/api/auth/logout`                                | JWT hợp lệ                |
-| GET             | `/api/auth/me`                                    | JWT hợp lệ                |
-| GET             | `/api/dashboard/customer`                         | customer                  |
-| GET             | `/api/dashboard/employee`                         | employee                  |
-| GET             | `/api/dashboard/admin`                            | admin                     |
-| GET             | `/api/categories`                                 | Công khai                 |
-| GET             | `/api/brands`                                     | Công khai                 |
-| GET             | `/api/products`                                   | Công khai                 |
-| GET             | `/api/products/:id`                               | Công khai                 |
-| POST/PUT/DELETE | `/api/categories`, `/api/brands`, `/api/products` | employee/admin theo route |
-| GET/POST        | `/api/cart`                                       | customer + JWT            |
-| POST            | `/api/cart/items`                                 | customer + JWT            |
-| PATCH/DELETE    | `/api/cart/items/:itemId`                         | customer + JWT            |
-| POST            | `/api/orders/checkout`                            | customer + JWT            |
-| GET             | `/api/orders/checkout/quote`                      | customer + JWT            |
-| GET             | `/api/orders/checkout/status/:key`                | customer + JWT            |
-| GET             | `/api/orders/my`                                  | customer + JWT            |
-| GET             | `/api/orders/my/:id`                              | Chủ sở hữu đơn + JWT      |
-| GET             | `/api/shipping/cod`                               | Công khai                 |
-| PUT             | `/api/shipping/cod`                               | admin + JWT               |
-
-API được bảo vệ nhận token qua header:
-
-```http
-Authorization: Bearer <access_token>
+```powershell
+node --check server.js
+node --test tests/*.test.js
 ```
 
-## Vai trò
+Bộ integration test hiện kết nối tới MongoDB local tại `127.0.0.1:27017` (một số test cho phép cấu hình cổng qua `SPRINT2_MONGO_PORT`). Test tạo database tạm có tên riêng và xóa dữ liệu test sau khi hoàn tất. Cần có MongoDB local đang chạy để thực hiện; **không đổi test sang database Atlas dùng chung của nhóm**.
 
-- `customer`: xem sản phẩm, quản lý giỏ hàng, checkout, xem lịch sử đơn hàng.
-- `employee`: dashboard nhân viên và các nghiệp vụ được cấp quyền.
-- `admin`: quản trị hệ thống.
+## 6. Vai trò người dùng
 
-Đăng ký công khai luôn tạo `customer`. Không nhận `role` từ dữ liệu đăng ký của client. Không tự ý thêm lại role `technician` nếu chưa có quyết định thay đổi phạm vi dự án.
+| Role       | Chức năng tổng quát                                                                  |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `customer` | Xem/tìm kiếm sản phẩm, quản lý giỏ hàng, đặt hàng COD và xem đơn hàng của chính mình |
+| `employee` | Truy cập dashboard và thực hiện nghiệp vụ quản lý được cấp quyền                     |
+| `admin`    | Quản trị hệ thống, nhân viên, báo cáo và các nghiệp vụ được phân quyền               |
 
-## Tài liệu dự án
+Đăng ký công khai luôn tạo tài khoản `customer`. Không nhận role `employee` hoặc `admin` từ dữ liệu đăng ký do frontend gửi lên. Quyền truy cập phải được kiểm tra ở backend.
 
-- `docs/project-overview.md`: mục tiêu và kiến trúc.
-- `docs/functional-diagram.md`: sơ đồ chức năng.
-- `docs/sprint-plan.md`: phạm vi và trạng thái Sprint.
-- `docs/CURRENT_STATUS.md`: trạng thái kỹ thuật mới nhất.
-- `docs/AI_WORKING_GUIDE.md`: nguyên tắc làm việc dành cho AI.
-- `docs/AI_HANDOFF.md`: hướng dẫn bàn giao cho AI khác.
-- `docs/sprint3-test-checklist.md`: kiểm thử giỏ hàng và đặt hàng.
+## 7. Nghiệp vụ chính
 
-## Lưu ý bảo mật
+- Danh mục, thương hiệu và catalogue sản phẩm.
+- Tìm kiếm, lọc và xem chi tiết sản phẩm.
+- Đăng ký, đăng nhập và phân quyền.
+- Giỏ hàng và đặt hàng thanh toán khi nhận hàng (COD).
+- Khách hàng xem lịch sử và chi tiết đơn hàng của chính mình.
+- Employee/Admin quản lý đơn hàng theo quyền.
+- Quản lý sản phẩm, danh mục, thương hiệu và tồn kho.
+- Admin quản lý nhân viên, báo cáo và các nghiệp vụ quản trị.
 
-- Không chia sẻ/commit `.env`, JWT secret, mật khẩu hoặc dữ liệu khách hàng thật.
-- Password được hash bằng bcrypt.
-- JWT hiện có thời hạn 1 ngày; logout tăng `tokenVersion` để vô hiệu hóa token cũ.
-- Frontend hiện lưu token trong `localStorage`, phù hợp đồ án/demo nhưng có rủi ro XSS. Không xem đây là cấu hình production hoàn chỉnh.
-- Admin cấu hình phí COD bằng `PUT /api/shipping/cod` với JSON chứa trường `fee` là số nguyên không âm. Phí mặc định là 0 cho đến khi được cấu hình. Mỗi đơn giữ phí áp dụng tại thời điểm đặt.
-- Checkout ưu tiên transaction trên replica set hoặc cụm sharded có hỗ trợ session. Trên standalone, backend lưu bản ghi checkout và tự phục hồi các bước dở dang. Các dấu giữ, bán hoặc hoàn tồn trên tài liệu sản phẩm được giữ để chặn cập nhật lặp.
-- Kiểm thử checkout bằng `node --test tests/checkout.integration.test.js` trong thư mục `server`. Bộ kiểm thử dùng database tạm trên MongoDB local, mặc định cổng 27017, và xóa database tạm sau khi chạy.
-- Thanh toán hiện chỉ hỗ trợ COD; không nhập thông tin thẻ ngân hàng vào website.
+Dự án hiện tập trung vào bán sản phẩm trực tuyến và COD; không mặc định bao gồm dịch vụ khảo sát, lắp đặt, bảo trì hoặc quản lý kỹ thuật viên.
 
-## Demo và nghiệm thu
+## 8. Tài liệu trong repository
 
-- Dùng môi trường demo có tài khoản thuộc ba vai trò và sản phẩm có tồn đã được duyệt. Catalogue chính thức được khởi tạo với tồn bằng 0.
-- Đăng ký và đăng nhập bằng Customer. Kiểm tra tìm kiếm, bộ lọc, giỏ, đặt COD rồi mở chi tiết đơn vừa tạo.
-- Đăng nhập Employee. Xác nhận đơn, chuẩn bị, bàn giao và xác nhận giao. Ghi số tiền thực thu cùng mã chứng từ. Dùng đơn khác để thử giao thất bại, nhận lại và hoàn tồn.
-- Đăng nhập Admin. Đối soát COD, duyệt điều chỉnh tồn và mở **Báo cáo** để đối chiếu số liệu. Bộ lọc đơn và COD dùng ngày đặt đơn. Biến động kho dùng ngày phát sinh theo giờ Việt Nam, còn số tồn là ảnh chụp hiện tại. Tổng giá trị đơn kể cả đơn đã hủy. COD còn cần thu chỉ bao gồm các đơn chưa ghi nhận khoản thu và chưa đóng.
-- Trong **Nhân viên**, tạo tài khoản thử, đăng nhập ở cửa sổ khác, vô hiệu hóa từ Admin và kiểm tra phiên cũ bị từ chối. Kích hoạt lại rồi đăng nhập mới.
-- Chạy bộ kiểm thử tích hợp từ thư mục `server` bằng `node --test tests/*.test.js`. Bộ kiểm thử tạo database tạm, tách khỏi dữ liệu demo.
+- `docs/project-overview.md`: tổng quan mục tiêu, vai trò và kiến trúc.
+
+## 9. Lưu ý bảo mật và dữ liệu
+
+- Không commit `server/.env`, mật khẩu MongoDB, JWT secret, token hoặc dữ liệu khách hàng thật.
+- Chỉ commit `server/.env.example` với giá trị mẫu, không chứa thông tin đăng nhập thật.
+- Không dùng tài khoản Atlas đăng nhập Project làm Database User cho ứng dụng.
+- Không mở Network Access toàn bộ Internet (`0.0.0.0/0`) chỉ để tiện kết nối; ưu tiên thêm IP của từng thành viên.
+- Frontend hiện lưu access token trong `localStorage`; đây là lựa chọn đơn giản cho đồ án/demo, có rủi ro nếu xảy ra XSS và không nên xem là cấu hình production hoàn chỉnh.
+- Website hiện hỗ trợ thanh toán COD, không nhập thông tin thẻ ngân hàng.
+- Khi nhiều thành viên cùng thao tác trên database chung, thay đổi dữ liệu của người này sẽ xuất hiện với người khác. Không dùng dữ liệu thật hoặc xóa/sửa dữ liệu chung khi chưa thống nhất trong nhóm.
