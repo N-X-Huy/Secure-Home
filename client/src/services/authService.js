@@ -1,5 +1,6 @@
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
+// hàm request để thực hiện các yêu cầu HTTP đến server
 const request = async (path, options = {}) => {
   const response = await fetch(`${API_URL}${path}`, options);
   const data = await response.json().catch(() => ({}));
@@ -11,6 +12,7 @@ const request = async (path, options = {}) => {
   return data;
 };
 
+// Hàm để tạo các tùy chọn cho request với phương thức và body
 const jsonOptions = (method, body) => ({
   method,
   headers: { "Content-Type": "application/json" },

@@ -5,7 +5,7 @@ const authorize = require("../middleware/roleMiddleware");
 
 router.use(authenticate);
 
-// Khu vực khách hàng
+// API khu vực khách hàng
 router.get("/customer", authorize("customer"), (req, res) => {
   res.json({
     message: "Bạn đang truy cập khu vực khách hàng.",
@@ -13,7 +13,7 @@ router.get("/customer", authorize("customer"), (req, res) => {
   });
 });
 
-// Khu vực nhân viên
+// API khu vực nhân viên
 router.get("/employee", authorize("employee"), (req, res) => {
   res.json({
     message: "Bạn đang truy cập khu vực nhân viên.",
@@ -21,7 +21,7 @@ router.get("/employee", authorize("employee"), (req, res) => {
   });
 });
 
-// Khu vực quản trị viên
+// API khu vực quản trị viên
 router.get("/admin", authorize("admin"), (req, res) => {
   res.json({
     message: "Bạn đang truy cập khu vực quản trị.",

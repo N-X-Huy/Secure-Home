@@ -7,13 +7,14 @@ const {
   logout,
   getProfile,
 } = require("../controllers/authController");
+// Import middleware để xác thực JWT
 const authenticate = require("../middleware/authMiddleware");
 
-// Public routes
+// API công khai
 router.post("/register", register);
 router.post("/login", login);
 
-// Routes yêu cầu JWT hợp lệ
+// API yêu cầu xác thực JWT
 router.post("/logout", authenticate, logout);
 router.get("/me", authenticate, getProfile);
 

@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema(
       default: "customer",
     },
     isActive: { type: Boolean, default: true },
-    // Tăng giá trị này để vô hiệu hóa các JWT đã cấp trước đó.
+
     tokenVersion: {
       type: Number,
       default: 0,

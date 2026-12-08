@@ -48,17 +48,20 @@ function Login() {
 
       // Cập nhật trạng thái đăng nhập thông qua AuthContext
       login(result);
-      const requestedPath = location.state?.from;
+      const requestedPath = location.state?.from; //
+      // Kiểm tra đường dẫn yêu cầu trước khi điều hướng
       const candidatePath =
         typeof requestedPath === "string"
           ? requestedPath
           : requestedPath?.pathname;
+      // kiểm tra đường dẫn an toàn trước khi điều hướng
       const safeReturnPath =
         typeof candidatePath === "string" &&
         candidatePath.startsWith("/") &&
         !candidatePath.startsWith("//")
           ? candidatePath
           : null;
+      // Điều hướng dựa trên vai trò của người dùng
       navigate(
         result.user.role === "customer"
           ? safeReturnPath || "/account"

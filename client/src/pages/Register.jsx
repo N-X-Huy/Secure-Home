@@ -29,7 +29,7 @@ function Register() {
     });
   };
 
-  // Xử lý đăng ký
+  // Xử lý khi nhấn đăng ký
   const handleSubmit = async (event) => {
     event.preventDefault();
 

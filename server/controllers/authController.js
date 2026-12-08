@@ -2,6 +2,7 @@ const User = require("../models/user");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+//Hàm tạo JWT
 const createAccessToken = (user) => {
   return jwt.sign(
     {
@@ -14,7 +15,7 @@ const createAccessToken = (user) => {
   );
 };
 
-// Đăng ký: mọi tài khoản đăng ký công khai đều mặc định là customer.
+// Hàm đăng ký
 const register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -53,6 +54,7 @@ const register = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
+    // tạo user mới
     const newUser = await User.create({
       name: name.trim(),
       email: normalizedEmail,
@@ -80,6 +82,7 @@ const register = async (req, res) => {
   }
 };
 
+// Hàm xử lý đăng nhập
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -95,6 +98,7 @@ const login = async (req, res) => {
       });
     }
 
+    // Tìm user theo email, bao gồm cả password và tokenVersion để xác thực
     const user = await User.findOne({
       email: email.trim().toLowerCase(),
     }).select("+password +tokenVersion");
