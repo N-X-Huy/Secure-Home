@@ -47,12 +47,16 @@ const createProduct = async (req, res) => {
 
     const categoryExists = await Category.findById(category);
     if (!categoryExists || categoryExists.isActive === false) {
-      return res.status(400).json({ message: "Danh mục không tồn tại hoặc đã lưu trữ." });
+      return res
+        .status(400)
+        .json({ message: "Danh mục không tồn tại hoặc đã lưu trữ." });
     }
 
     const brandExists = await Brand.findById(brand);
     if (!brandExists || brandExists.isActive === false) {
-      return res.status(400).json({ message: "Thương hiệu không tồn tại hoặc đã lưu trữ." });
+      return res
+        .status(400)
+        .json({ message: "Thương hiệu không tồn tại hoặc đã lưu trữ." });
     }
 
     const existingSku = await Product.findOne({
@@ -74,10 +78,15 @@ const createProduct = async (req, res) => {
     if (stock !== undefined && stock !== 0) {
       return res
         .status(409)
-        .json({ message: "Sản phẩm mới bắt đầu với tồn bằng 0. Hãy tạo yêu cầu nhập kho." });
+        .json({
+          message:
+            "Sản phẩm mới bắt đầu với tồn bằng 0. Hãy tạo yêu cầu nhập kho.",
+        });
     }
     if (isActive !== undefined && req.user.role !== "admin") {
-      return res.status(403).json({ message: "Chỉ Admin được quyết định trạng thái hiển thị." });
+      return res
+        .status(403)
+        .json({ message: "Chỉ Admin được quyết định trạng thái hiển thị." });
     }
 
     const productImages = images && images.length > 0 ? images : [];
@@ -117,11 +126,9 @@ const createProduct = async (req, res) => {
     if (error.code === 11000) {
       const field = Object.keys(error.keyPattern)[0];
       if (field === "slug") {
-        return res
-          .status(409)
-          .json({
-            message: "Tên sản phẩm đã tạo slug trùng lặp. Hãy đổi tên khác.",
-          });
+        return res.status(409).json({
+          message: "Tên sản phẩm đã tạo slug trùng lặp. Hãy đổi tên khác.",
+        });
       }
       if (field === "sku") {
         return res
@@ -156,6 +163,7 @@ const getProducts = async (req, res) => {
       maxPrice,
       isActive,
       isFeatured,
+      inStock,
       sortBy = "createdAt",
       sortOrder = "desc",
     } = req.query;
@@ -204,6 +212,11 @@ const getProducts = async (req, res) => {
 
     if (isFeatured !== undefined) {
       query.isFeatured = isFeatured === "true";
+    }
+
+    // Chỉ lấy sản phẩm còn hàng.
+    if (inStock === "true") {
+      query.stock = { $gt: 0 };
     }
 
     const allowedSortFields = [
@@ -403,8 +416,10 @@ const updateProduct = async (req, res) => {
       if (!categoryExists) {
         return res.status(400).json({ message: "Danh mục không tồn tại." });
       }
-      if (categoryExists.isActive === false &&
-          !await Product.exists({ _id: req.params.id, category })) {
+      if (
+        categoryExists.isActive === false &&
+        !(await Product.exists({ _id: req.params.id, category }))
+      ) {
         return res.status(400).json({ message: "Danh mục đã lưu trữ." });
       }
       updateData.category = category;
@@ -415,8 +430,10 @@ const updateProduct = async (req, res) => {
       if (!brandExists) {
         return res.status(400).json({ message: "Thương hiệu không tồn tại." });
       }
-      if (brandExists.isActive === false &&
-          !await Product.exists({ _id: req.params.id, brand })) {
+      if (
+        brandExists.isActive === false &&
+        !(await Product.exists({ _id: req.params.id, brand }))
+      ) {
         return res.status(400).json({ message: "Thương hiệu đã lưu trữ." });
       }
       updateData.brand = brand;
@@ -444,7 +461,10 @@ const updateProduct = async (req, res) => {
           .status(400)
           .json({ message: "Số lượng tồn kho không được âm." });
       }
-      const unchanged = await Product.exists({ _id: req.params.id, stock: stockNum });
+      const unchanged = await Product.exists({
+        _id: req.params.id,
+        stock: stockNum,
+      });
       if (!unchanged) {
         return res.status(409).json({
           message: "Không thể thay đổi tồn kho qua biểu mẫu sửa sản phẩm.",
@@ -458,7 +478,9 @@ const updateProduct = async (req, res) => {
 
     if (isActive !== undefined) {
       if (req.user.role !== "admin") {
-        return res.status(403).json({ message: "Chỉ Admin được quyết định trạng thái hiển thị." });
+        return res
+          .status(403)
+          .json({ message: "Chỉ Admin được quyết định trạng thái hiển thị." });
       }
       updateData.isActive = isActive;
     }
@@ -490,11 +512,9 @@ const updateProduct = async (req, res) => {
     if (error.code === 11000) {
       const field = Object.keys(error.keyPattern)[0];
       if (field === "slug") {
-        return res
-          .status(409)
-          .json({
-            message: "Tên sản phẩm đã tạo slug trùng lặp. Hãy đổi tên khác.",
-          });
+        return res.status(409).json({
+          message: "Tên sản phẩm đã tạo slug trùng lặp. Hãy đổi tên khác.",
+        });
       }
       if (field === "sku") {
         return res
@@ -521,11 +541,15 @@ const updateProduct = async (req, res) => {
 
 const deleteProduct = async (req, res) => {
   try {
-    const product = await Product.findByIdAndUpdate(req.params.id, { $set: { isActive: false } });
+    const product = await Product.findByIdAndUpdate(req.params.id, {
+      $set: { isActive: false },
+    });
     if (!product) {
       return res.status(404).json({ message: "Không tìm thấy sản phẩm." });
     }
-    return res.status(200).json({ message: "Đã ẩn sản phẩm và giữ dữ liệu lịch sử." });
+    return res
+      .status(200)
+      .json({ message: "Đã ẩn sản phẩm và giữ dữ liệu lịch sử." });
   } catch (error) {
     console.error("Delete product error:", error.message);
     return res.status(500).json({ message: "Lỗi máy chủ khi xóa sản phẩm." });

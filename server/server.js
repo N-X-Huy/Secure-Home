@@ -10,10 +10,17 @@ const brandRoutes = require("./routes/brandRoutes");
 const productRoutes = require("./routes/productRoutes");
 const cartRoutes = require("./routes/cartRoutes");
 const orderRoutes = require("./routes/orderRoutes");
-const { initializeCheckout, startRecovery } = require("./services/checkoutService");
+const reviewRoutes = require("./routes/reviewRoutes");
+const securityHeaders = require("./middleware/securityHeaders");
+const {
+  initializeCheckout,
+  startRecovery,
+} = require("./services/checkoutService");
 
 const app = express();
 
+app.disable("x-powered-by");
+app.use(securityHeaders);
 app.use(
   cors({
     origin: process.env.CLIENT_URL || "http://localhost:5173",
@@ -28,6 +35,7 @@ app.use("/api/brands", brandRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/reviews", reviewRoutes);
 app.use("/api/staff/orders", require("./routes/staffOrderRoutes"));
 app.use("/api/staff/catalog", require("./routes/staffCatalogRoutes"));
 app.use("/api/staff/admin", require("./routes/staffAdminRoutes"));

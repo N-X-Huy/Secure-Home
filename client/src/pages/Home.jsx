@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   getCategories,
+  getFeaturedProducts,
   getNewProducts,
+  getOnSaleProducts,
 } from "../services/productService";
 import ProductCard from "../components/ProductCard";
 import StoreImage from "../components/StoreImage";
@@ -39,17 +41,44 @@ function HomeCollection({ title, href, result }) {
 }
 
 function Home() {
-  const [latest, setLatest] = useState(null);
+  const [featured, setFeatured] = useState(null);
+  const [onSale, setOnSale] = useState(null);
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
     let active = true;
-    getNewProducts(4)
-      .then(({ products }) => {
-        if (active) setLatest({ products: products || [] });
+    // Ưu tiên sản phẩm do cửa hàng đánh dấu nổi bật; chưa có thì hiện sản phẩm mới nhất.
+    getFeaturedProducts(4)
+      .then(({ products }) =>
+        products?.length
+          ? {
+              products,
+              title: "Sản phẩm nổi bật",
+              href: "/products?isFeatured=true",
+            }
+          : getNewProducts(4).then((latest) => ({
+              products: latest.products || [],
+              title: "Sản phẩm mới",
+              href: "/products?sortBy=createdAt",
+            })),
+      )
+      .then((result) => {
+        if (active) setFeatured(result);
       })
       .catch(() => {
-        if (active) setLatest({ error: true });
+        if (active)
+          setFeatured({
+            error: true,
+            title: "Sản phẩm nổi bật",
+            href: "/products",
+          });
+      });
+    getOnSaleProducts(4)
+      .then(({ products }) => {
+        if (active) setOnSale({ products: products || [] });
+      })
+      .catch(() => {
+        if (active) setOnSale({ products: [] });
       });
     getCategories({ isActive: true, limit: 4 })
       .then(({ categories: list }) => {
@@ -131,10 +160,18 @@ function Home() {
       </section>
 
       <HomeCollection
-        title="Sản phẩm nổi bật"
-        href="/products?sortBy=createdAt"
-        result={latest}
+        title={featured?.title || "Sản phẩm nổi bật"}
+        href={featured?.href || "/products"}
+        result={featured}
       />
+
+      {onSale?.products.length > 0 && (
+        <HomeCollection
+          title="Đang giảm giá"
+          href="/products?sortBy=price&sortOrder=asc"
+          result={onSale}
+        />
+      )}
 
       <section className="home-section home-section--last">
         <div className="sh-container">

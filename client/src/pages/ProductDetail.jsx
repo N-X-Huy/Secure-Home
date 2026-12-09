@@ -4,6 +4,7 @@ import { useAuth } from "../contexts/useAuth";
 import { addCartItem } from "../services/cartService";
 import { getProductById, getRelatedProducts } from "../services/productService";
 import StoreImage from "../components/StoreImage";
+import ProductReviews from "../components/ProductReviews";
 import { getProductImages } from "../services/productImages";
 
 function ProductDetail() {
@@ -121,6 +122,16 @@ function ProductDetail() {
     }
   };
 
+  // Tải lại thông tin sản phẩm (điểm sao, số đánh giá) sau khi có đánh giá mới.
+  const refreshProduct = async () => {
+    try {
+      const response = await getProductById(id);
+      setProduct(response.product);
+    } catch {
+      // Giữ dữ liệu cũ nếu không tải lại được.
+    }
+  };
+
   return (
     <ProductDetailContent
       key={product._id}
@@ -128,6 +139,7 @@ function ProductDetail() {
       relatedProducts={relatedProducts}
       onAddToCart={handleAddToCart}
       onBuyNow={handleBuyNow}
+      onReviewChanged={refreshProduct}
       cartFeedback={cartFeedback}
     />
   );
@@ -138,6 +150,7 @@ function ProductDetailContent({
   relatedProducts,
   onAddToCart,
   onBuyNow,
+  onReviewChanged,
   cartFeedback,
 }) {
   const [activeTab, setActiveTab] = useState("description");
@@ -202,6 +215,16 @@ function ProductDetailContent({
   // Tab click handler
   const handleTabClick = (tab) => {
     setActiveTab(tab);
+  };
+
+  // Bấm vào số đánh giá: mở tab đánh giá và cuộn tới đó.
+  const showReviews = () => {
+    setActiveTab("reviews");
+    requestAnimationFrame(() =>
+      document
+        .getElementById("reviews")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
   };
 
   return (
@@ -289,6 +312,17 @@ function ProductDetailContent({
               <h1 className="product-title">{product.name}</h1>
 
               {/* Rating */}
+              {!(product.averageRating > 0) && (
+                <div className="product-rating">
+                  <button
+                    type="button"
+                    className="rating-count rating-link"
+                    onClick={showReviews}
+                  >
+                    Chưa có đánh giá
+                  </button>
+                </div>
+              )}
               {product.averageRating > 0 && (
                 <div className="product-rating">
                   <span className="rating-score">
@@ -306,9 +340,13 @@ function ProductDetailContent({
                       </span>
                     ))}
                   </span>
-                  <span className="rating-count">
+                  <button
+                    type="button"
+                    className="rating-count rating-link"
+                    onClick={showReviews}
+                  >
                     ({product.reviewCount || 0} đánh giá)
-                  </span>
+                  </button>
                 </div>
               )}
 
@@ -508,19 +546,17 @@ function ProductDetailContent({
             >
               Thông số kỹ thuật
             </button>
-            {product.reviewCount > 0 && (
-              <button
-                type="button"
-                className={`tab-btn ${activeTab === "reviews" ? "active" : ""}`}
-                data-tab="reviews"
-                onClick={() => handleTabClick("reviews")}
-                role="tab"
-                aria-selected={activeTab === "reviews"}
-                aria-controls="reviews"
-              >
-                Đánh giá ({product.reviewCount})
-              </button>
-            )}
+            <button
+              type="button"
+              className={`tab-btn ${activeTab === "reviews" ? "active" : ""}`}
+              data-tab="reviews"
+              onClick={() => handleTabClick("reviews")}
+              role="tab"
+              aria-selected={activeTab === "reviews"}
+              aria-controls="reviews"
+            >
+              Đánh giá ({product.reviewCount || 0})
+            </button>
           </div>
 
           <div className="tabs-content">
@@ -563,9 +599,12 @@ function ProductDetailContent({
               role="tabpanel"
               aria-labelledby="reviews-tab"
             >
-              <p className="coming-soon">
-                Chức năng đánh giá sẽ được cập nhật trong Sprint 5.
-              </p>
+              {activeTab === "reviews" && (
+                <ProductReviews
+                  productId={product._id}
+                  onChanged={onReviewChanged}
+                />
+              )}
             </div>
           </div>
         </section>

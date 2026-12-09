@@ -27,6 +27,9 @@ export const getProductById = (id) => request(`/products/${id}`);
 
 export const getProductBySlug = (slug) => request(`/products/slug/${slug}`);
 
+export const getFeaturedProducts = (limit = 8) =>
+  request(`/products/featured?limit=${limit}`);
+
 export const getNewProducts = (limit = 8) =>
   request(`/products/new?limit=${limit}`);
 

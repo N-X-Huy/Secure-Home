@@ -14,6 +14,9 @@ import {
 } from "../components/Icons";
 
 const SORT_OPTIONS = [
+  { value: "createdAt", label: "Mới nhất", order: "desc" },
+  { value: "soldCount", label: "Bán chạy nhất", order: "desc" },
+  { value: "averageRating", label: "Đánh giá cao nhất", order: "desc" },
   { value: "price", label: "Giá thấp đến cao", order: "asc" },
   { value: "price", label: "Giá cao đến thấp", order: "desc" },
   { value: "name", label: "Tên A-Z", order: "asc" },
@@ -43,8 +46,13 @@ function Products() {
     sortOrder: searchParams.get("sortOrder") || "desc",
   };
   const featuredOnly = searchParams.get("isFeatured") === "true";
+  const inStockOnly = searchParams.get("inStock") === "true";
+  const minPrice = searchParams.get("minPrice") || "";
+  const maxPrice = searchParams.get("maxPrice") || "";
+  const [priceError, setPriceError] = useState("");
   const selectedSort = SORT_OPTIONS.find(
-    ({ value, order }) => value === filters.sortBy && order === filters.sortOrder,
+    ({ value, order }) =>
+      value === filters.sortBy && order === filters.sortOrder,
   );
 
   const [view, setView] = useState("grid");
@@ -87,8 +95,6 @@ function Products() {
   useEffect(() => {
     let active = true;
     const params = Object.fromEntries(new URLSearchParams(query));
-    delete params.minPrice;
-    delete params.maxPrice;
     getProducts(params)
       .then(({ products, pagination }) => {
         if (active) setResult({ query, products, pagination });
@@ -127,8 +133,28 @@ function Products() {
     updateFilters({ sortBy, sortOrder });
   };
 
+  // Áp dụng khoảng giá (đơn vị: đồng). Để trống một đầu nghĩa là không giới hạn.
+  const handlePriceSubmit = (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const min = String(form.get("minPrice") || "").trim();
+    const max = String(form.get("maxPrice") || "").trim();
+    const invalid = (value) => value !== "" && !(Number(value) >= 0);
+    if (invalid(min) || invalid(max)) {
+      setPriceError("Giá phải là số không âm.");
+      return;
+    }
+    if (min !== "" && max !== "" && Number(min) > Number(max)) {
+      setPriceError("Giá từ phải nhỏ hơn hoặc bằng giá đến.");
+      return;
+    }
+    setPriceError("");
+    updateFilters({ minPrice: min, maxPrice: max });
+  };
+
   const handleClearFilters = () => {
     setSearchDraft("");
+    setPriceError("");
     setSearchParams({}, { replace: true });
   };
 
@@ -144,7 +170,13 @@ function Products() {
     filters.category === category._id || filters.category === category.slug;
 
   const hasActiveFilters =
-    filters.search || filters.category || filters.brand || featuredOnly;
+    filters.search ||
+    filters.category ||
+    filters.brand ||
+    featuredOnly ||
+    inStockOnly ||
+    minPrice ||
+    maxPrice;
 
   return (
     <main className="products-page storefront">
@@ -173,10 +205,16 @@ function Products() {
             <label className="catalog-sort">
               <select
                 aria-label="Sắp xếp"
-                value={selectedSort ? `${selectedSort.value}:${selectedSort.order}` : ""}
+                value={
+                  selectedSort
+                    ? `${selectedSort.value}:${selectedSort.order}`
+                    : ""
+                }
                 onChange={handleSortChange}
               >
-                <option value="" disabled>Sắp xếp</option>
+                <option value="" disabled>
+                  Sắp xếp
+                </option>
                 {SORT_OPTIONS.map((option) => (
                   <option
                     key={`${option.value}:${option.order}`}
@@ -261,6 +299,52 @@ function Products() {
                 </select>
               </div>
             )}
+
+            <form
+              className="catalog-price"
+              key={`${minPrice}-${maxPrice}`}
+              onSubmit={handlePriceSubmit}
+            >
+              <span id="catalog-price-label">Khoảng giá (VNĐ)</span>
+              <div role="group" aria-labelledby="catalog-price-label">
+                <input
+                  type="number"
+                  name="minPrice"
+                  min="0"
+                  inputMode="numeric"
+                  placeholder="Từ"
+                  aria-label="Giá từ"
+                  defaultValue={minPrice}
+                />
+                <span aria-hidden="true">–</span>
+                <input
+                  type="number"
+                  name="maxPrice"
+                  min="0"
+                  inputMode="numeric"
+                  placeholder="Đến"
+                  aria-label="Giá đến"
+                  defaultValue={maxPrice}
+                />
+              </div>
+              {priceError && (
+                <p className="form-message error" role="alert">
+                  {priceError}
+                </p>
+              )}
+              <button type="submit">Áp dụng</button>
+            </form>
+
+            <label className="catalog-stock">
+              <input
+                type="checkbox"
+                checked={inStockOnly}
+                onChange={(event) =>
+                  updateFilters({ inStock: event.target.checked ? "true" : "" })
+                }
+              />
+              Chỉ hiện sản phẩm còn hàng
+            </label>
 
             {hasActiveFilters && (
               <button

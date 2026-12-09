@@ -6,6 +6,7 @@ import { useAuth } from "../contexts/useAuth";
 import { addCartItem } from "../services/cartService";
 import { formatPrice } from "../services/formatPrice";
 import { CartIcon } from "./Icons";
+import { Stars } from "./Stars";
 
 function ProductCard({ product }) {
   const { token, isLoggedIn, user } = useAuth();
@@ -90,6 +91,15 @@ function ProductCard({ product }) {
             </span>
           )}
         </div>
+
+        {product.reviewCount > 0 && (
+          <div className="pcard__rating">
+            <Stars value={product.averageRating} />
+            <span>
+              {product.averageRating.toFixed(1)} ({product.reviewCount})
+            </span>
+          </div>
+        )}
 
         {lowStock && <span className="pcard__low-stock">Sắp hết hàng</span>}
 
