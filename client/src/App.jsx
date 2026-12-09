@@ -1,4 +1,5 @@
-import { Routes, Route, useMatch } from "react-router-dom";
+import { useEffect } from "react";
+import { Routes, Route, useLocation, useMatch } from "react-router-dom";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -11,6 +12,7 @@ import CustomerDashboard from "./pages/CustomerDashboard";
 import StaffDashboard from "./pages/StaffDashboard";
 import StaffCatalog from "./pages/StaffCatalog";
 import StaffAdmin from "./pages/StaffAdmin";
+import StaffSettings from "./pages/StaffSettings";
 import Unauthorized from "./pages/Unauthorized";
 import Products from "./pages/Products";
 import About from "./pages/About";
@@ -20,10 +22,20 @@ import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import OrderSuccess from "./pages/OrderSuccess";
 
+// Về đầu trang mỗi khi chuyển trang (trừ khi chỉ đổi bộ lọc/trang trong cùng danh sách).
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 function App() {
   const staffPage = useMatch("/staff/*");
   return (
     <>
+      <ScrollToTop />
       {!staffPage && <Header />}
 
       <Routes>
@@ -70,6 +82,7 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
           <Route path="/staff/reports" element={<StaffAdmin />} />
           <Route path="/staff/employees" element={<StaffAdmin />} />
+          <Route path="/staff/settings" element={<StaffSettings />} />
         </Route>
 
         <Route
