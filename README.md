@@ -75,7 +75,7 @@ JWT_SECRET=replace_with_a_long_random_secret
 **Lưu ý:**
 
 - Thay `YOUR_DB_USERNAME`, `YOUR_DB_PASSWORD` và `YOUR_CLUSTER_HOST` bằng thông tin Database User và connection string thực tế của Atlas.
-- Database dùng chung của nhóm có tên `secure_home`. Nếu nhóm đang cấu hình tên database khác, phải thống nhất và dùng đúng tên đó trong URI.
+- Database dùng chung của nhóm có tên `secure_home`.
 - Nếu mật khẩu chứa ký tự đặc biệt như `@`, `#`, `/`, `:` hoặc `%`, cần URL-encode phần mật khẩu trước khi đưa vào URI.
 - Tạo `JWT_SECRET` đủ dài và khó đoán. Mỗi máy có thể tự tạo secret riêng; không cần dùng chung secret nếu mỗi thành viên chạy backend riêng trên máy của mình.
 - Không đưa file `.env` hoặc connection string chứa mật khẩu lên GitHub.
@@ -89,23 +89,9 @@ npm run dev
 
 Backend mặc định chạy tại `http://localhost:5000`. Truy cập `http://localhost:5000/` để kiểm tra thông báo API.
 
-### 4.2. Cấu hình MongoDB Atlas cho nhóm
+Sau khi đăng nhập Admin, vào **Quản trị → Cài đặt** để đặt phí giao hàng COD (mặc định 0 đ).
 
-Các bước này do người quản lý Atlas của nhóm thực hiện:
-
-1. Tạo một Project và Cluster dùng chung cho Secure Home.
-2. Mời các thành viên vào Project Atlas. Quyền Project chỉ cho phép quản lý tài nguyên Atlas; nó không thay thế Database User dùng bởi ứng dụng.
-3. Tạo Database User cho ứng dụng, đặt quyền `readWrite` trên database `secure_home`.
-4. Thêm địa chỉ IP công khai của từng thành viên vào **Security → Network Access → IP Access List**.
-5. Vào **Connect → Drivers** để lấy connection string và điền vào `MONGODB_URI` trong `.env` của từng máy.
-
-Nhóm có thể dùng một Database User chung để đơn giản hóa cấu hình đồ án. Khi đó, các máy dùng cùng `MONGODB_URI` nhưng vẫn giữ file `.env` riêng trên từng máy. Không gửi mật khẩu qua repository hoặc commit vào Git.
-
-Nếu dùng chung một Database User, cần hiểu rằng tất cả thành viên đang chia sẻ cùng thông tin đăng nhập database. Chỉ chia sẻ trong nhóm và đổi mật khẩu nếu thông tin bị lộ.
-
-MongoDB Atlas tạo database/collection khi ứng dụng ghi dữ liệu lần đầu; không cần tự tạo database rỗng trước.
-
-### 4.3. Cấu hình Frontend
+### 4.2. Cấu hình Frontend
 
 Mở terminal thứ hai tại thư mục gốc dự án:
 
@@ -153,10 +139,17 @@ Bộ integration test hiện kết nối tới MongoDB local tại `127.0.0.1:27
 - Tìm kiếm, lọc và xem chi tiết sản phẩm.
 - Đăng ký, đăng nhập và phân quyền.
 - Giỏ hàng và đặt hàng thanh toán khi nhận hàng (COD).
-- Khách hàng xem lịch sử và chi tiết đơn hàng của chính mình.
+- Khách hàng xem lịch sử, chi tiết, tiến trình và tự hủy đơn khi đơn còn "Chờ xác nhận" (hàng được hoàn lại kho).
+- Khách hàng chỉnh sửa hồ sơ (họ tên, số điện thoại, địa chỉ mặc định - tự điền khi đặt hàng) và đổi mật khẩu.
+- Đánh giá sản phẩm 1-5 sao: chỉ khách đã nhận hàng (đơn `DELIVERED`) được đánh giá, mỗi sản phẩm một đánh giá (có thể sửa/xóa); Admin có thể gỡ đánh giá không phù hợp.
+- Lọc sản phẩm theo danh mục, thương hiệu, khoảng giá, còn hàng; sắp xếp theo mới nhất, bán chạy, đánh giá, giá.
+- Admin cài đặt phí giao hàng COD.
+- Giới hạn tần suất đăng nhập/đăng ký/đổi mật khẩu/gửi đánh giá (lưu trong bộ nhớ tiến trình, phù hợp khi chạy một server) và các header bảo mật cơ bản.
 - Employee/Admin quản lý đơn hàng theo quyền.
 - Quản lý sản phẩm, danh mục, thương hiệu và tồn kho.
 - Admin quản lý nhân viên, báo cáo và các nghiệp vụ quản trị.
+
+Chưa có: quên mật khẩu qua email (cần dịch vụ gửi mail), thanh toán online, danh sách yêu thích, form liên hệ gửi về hệ thống.
 
 Dự án hiện tập trung vào bán sản phẩm trực tuyến và COD; không mặc định bao gồm dịch vụ khảo sát, lắp đặt, bảo trì hoặc quản lý kỹ thuật viên.
 
