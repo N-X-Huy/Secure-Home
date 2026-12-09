@@ -127,13 +127,8 @@ function Login() {
               </div>
             </div>
 
-            {/* Ghi nhớ đăng nhập */}
+            {/* Hỗ trợ khi quên mật khẩu (phiên đăng nhập luôn được giữ trên trình duyệt) */}
             <div className="auth-options">
-              <label className="remember-option">
-                <input type="checkbox" />
-                <span>Ghi nhớ đăng nhập</span>
-              </label>
-
               <span className="forgot-password-note">
                 Cần hỗ trợ? Liên hệ Secure Home
               </span>

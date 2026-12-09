@@ -68,6 +68,12 @@ export function AuthProvider({ children }) {
     setIsAuthReady(true);
   };
 
+  // Cập nhật thông tin người dùng trong phiên hiện tại (ví dụ sau khi sửa hồ sơ).
+  const updateUser = (nextUser) => {
+    localStorage.setItem("user", JSON.stringify(nextUser));
+    setUser(nextUser);
+  };
+
   // Đăng xuất và xóa dữ liệu phiên đăng nhập.
   const logout = async () => {
     const currentToken = token;
@@ -94,6 +100,7 @@ export function AuthProvider({ children }) {
     user,
     login,
     logout,
+    updateUser,
     isAuthReady,
     isLoggedIn: Boolean(token && user),
   };

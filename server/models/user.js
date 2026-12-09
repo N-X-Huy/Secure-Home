@@ -23,6 +23,17 @@ const userSchema = new mongoose.Schema(
       minlength: 6,
       select: false,
     },
+    // Thông tin liên hệ mặc định của khách hàng, dùng điền sẵn khi đặt hàng.
+    phone: {
+      type: String,
+      trim: true,
+      maxlength: 20,
+    },
+    address: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+    },
     role: {
       type: String,
       enum: ["customer", "employee", "admin"],

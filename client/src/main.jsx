@@ -6,6 +6,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import "./index.css";
 import "./styles/global.css";
 import "./styles/storefront.css";
+import "./styles/account.css";
 
 import App from "./App.jsx";
 
