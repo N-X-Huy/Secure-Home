@@ -46,6 +46,11 @@ export const checkout = (customer, token) =>
 export const getMyOrders = (token) => request("/orders/my", token);
 export const getMyOrder = (id, token) =>
   request(`/orders/my/${encodeURIComponent(id)}`, token);
+export const cancelMyOrder = (id, reason, token) =>
+  request(`/orders/my/${encodeURIComponent(id)}/cancel`, token, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
 export const getCheckoutQuote = (token) =>
   request("/orders/checkout/quote", token);
 export const getCheckoutStatus = (key, token) =>
