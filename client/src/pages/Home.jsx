@@ -58,7 +58,7 @@ function Home() {
             }
           : getNewProducts(4).then((latest) => ({
               products: latest.products || [],
-              title: "Sản phẩm mới",
+              title: "Sản phẩm nổi bật",
               href: "/products?sortBy=createdAt",
             })),
       )
